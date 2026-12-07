@@ -1,5 +1,6 @@
 ---
 layout: page
+pageClass: anime-hub-theme
 title: 动漫观测站
 ---
 

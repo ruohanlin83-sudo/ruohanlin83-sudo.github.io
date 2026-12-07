@@ -1,3 +1,9 @@
+<!--
+  @作用: 普通文章与实验记录的自动档案信息头
+  @视觉与交互: 渲染在文章正文最顶端，自动读取顶部 YAML 的 title/date/category/status 拼装成卡片
+  @记忆与状态: 通过 VitePress 的 useData().frontmatter 动态响应式读取当前页面元数据
+  @修改高频点: 新增支持的 YAML 元数据字段（如作者、耗时）需在本组件模板中补充渲染
+-->
 <template>
   <!-- 继承 VitePress 默认导航栏，保证顶部菜单不丢失 -->
   <div class="exp-container">

@@ -4,9 +4,9 @@ node_modules/
 # 编译缓存与产物
 docs/.vitepress/cache/
 docs/.vitepress/dist/
-
+.env
 # 系统冗余文件
 .DS_Store
 Thumbs.db
-.env
+
 .venv

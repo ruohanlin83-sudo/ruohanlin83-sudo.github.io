@@ -1,58 +1,173 @@
-/* 1. 注入全屏固定壁纸与遮罩层 */
-body {
-  background:
-    /* 渐变遮罩：防止背景图太花导致文字看不清（保证文本对比度） */
-    linear-gradient(to bottom, rgb(41 42 15 / 0.75), rgb(15 13 17 / 0.74)),
-    /* 你的动漫背景图 */
-    url('/bg-anime.png') no-repeat center center fixed !important;
-  background-size: cover !important;
-}
+/* ==========================================================================
+   1. 全站设计变量系统 (Design Tokens) —— 支持明暗双模式自动切换
+   ========================================================================== */
 
-/* 2. 将默认的白色/纯黑背景全部清空，让壁纸透出来 */
+/* [白天模式：晨光清透磨砂玻璃 + 亮色壁纸薄雾遮罩] */
 :root {
-  --vp-c-bg: transparent !important;
-  --vp-c-bg-alt: transparent !important;
-  --vp-c-bg-elv: rgba(30, 41, 59, 0.7) !important;
-
-  /* 动漫高光色调（如樱花粉配合极光紫，或二次元电光蓝） */
-  --vp-c-brand-1: #f43f5e;
+  /* 品牌强调色：绯红玫瑰 + 翡翠微光点缀 */
+  --vp-c-brand-1: #c73ff4;
   --vp-c-brand-2: #fb7185;
-  --vp-c-brand-3: #fda4af;
+  --vp-c-brand-3: rgb(253 164 175 / 0.78);
+  --sanctuary-gold: #16a34a;
+  --sanctuary-gold-soft: rgb(22 163 74 / 0.35);
+
+  /* 清空 VitePress 默认实心背景，让底层壁纸透出 */
+  --vp-c-bg: transparent;
+  --vp-c-bg-alt: transparent;
+  --vp-c-bg-elv: rgba(255, 255, 255, 0.88);
+
+  /* 壁纸上方的晨光薄雾遮罩（保留壁纸细节的同时保证深色文字高对比度） */
+
+
+  /* 白天毛玻璃材质参数 */
+
+  /* 白天模式：不再给壁纸盖白雾，只留极微弱的 15% 柔光，还原本来色彩 */
+  --wallpaper-overlay: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.1) 100%
+
+  );
+
+  /* 前景卡片：提高一点白磨砂的不透明度（0.82），保证卡片里的黑字绝对清晰 */
+  --glass-bg-deep: rgba(255, 255, 255, 0.85);
+  --glass-bg-card: rgba(255, 255, 255, 0.82);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 12px 36px rgba(15, 23, 42, 0.12);
+
+
+  /* 首页主标题渐变（白天模式采用深紫红到翡翠的厚重质感） */
+  --hero-title-gradient: linear-gradient(120deg, #1e1b4b 10%, #be185d 50%, #15803d 95%);
+
+
+  --divider-line: rgba(15, 23, 42, 0.12);
+  /* 字体系统：大标题采用庄重的衬线体，正文保持高可读性无衬线体 */
+  --sanctuary-font-serif: "Cinzel", "Noto Serif SC", "Songti SC", Georgia, serif;
 }
 
-/* 3. 顶部导航栏毛玻璃化 */
+/* [暗夜模式：深空黑曜石毛玻璃 + 暗夜遮罩] */
+.dark {
+  --sanctuary-gold: #37d45c;
+  --sanctuary-gold-soft: rgb(55 212 141 / 0.45);
+  --vp-c-bg-elv: rgba(15, 23, 42, 0.85);
+
+  /* 壁纸上方的深邃暗夜遮罩 */
+  --wallpaper-overlay: linear-gradient(
+    180deg,
+    rgba(9, 13, 22, 0.72) 0%,
+    rgba(13, 18, 30, 0.65) 50%,
+    rgba(8, 11, 19, 0.85) 100%
+  );
+
+  /* 暗夜毛玻璃材质参数 */
+  --glass-bg-deep: rgba(11, 15, 25, 0.72);
+  --glass-bg-card: rgba(20, 27, 45, 0.58);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --divider-line: rgba(255, 255, 255, 0.10);
+
+  /* 首页主标题流光渐变（暗夜模式恢复你原本的亮白樱粉流光） */
+  --hero-title-gradient: linear-gradient(120deg, #fff1f2 10%, #fda4af 45%, var(--sanctuary-gold) 95%);
+}
+
+/* ==========================================================================
+   2. 全屏固定壁纸与动态明暗遮罩
+   ========================================================================== */
+body {
+  background-image: var(--wallpaper-overlay), url('/bg-anime.webp') !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-attachment: fixed !important;
+  background-size: cover !important;
+  transition: background-image 0.35s ease, color 0.35s ease;
+}
+
+/* ==========================================================================
+   3. 气派恢弘的排版层级 (Typography & Hero)
+   ========================================================================== */
+.VPHero .name,
+.VPHero .text,
+.vp-doc h1,
+.vp-doc h2 {
+  font-family: var(--sanctuary-font-serif);
+  letter-spacing: 0.06em;
+}
+
+/* 首页主标题渐变流光效果（自动适配明暗模式） */
+.VPHero .name .clip {
+  background: var(--hero-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.vp-doc h2 {
+  border-top: 1px solid var(--divider-line);
+  padding-top: 1.5rem;
+}
+
+/* 白天模式下给首页副标题与简介加一层柔白背光，防止被背景头发吃字 */
+:root:not(.dark) .VPHero .text,
+:root:not(.dark) .VPHero .tagline {
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.92),
+               0 0 4px rgba(255, 255, 255, 0.8);
+}
+
+/* ==========================================================================
+   4. 核心框架毛玻璃化（导航栏、侧边栏、正文容器）
+   ========================================================================== */
 .VPNav {
-  background-color: rgba(15, 23, 42, 0.65) !important;
-  backdrop-filter: blur(16px) !important;
-  border-bottom: 1px solid rgba(244, 63, 94, 0.2) !important;
+  background-color: var(--glass-bg-deep) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  border-bottom: 1px solid var(--sanctuary-gold-soft) !important;
+  transition: background-color 0.35s ease;
 }
 
-/* 4. 首页功能卡片：毛玻璃 + 发光边框 + 浮起悬停 */
+.VPSidebar {
+  background-color: var(--glass-bg-deep) !important;
+  backdrop-filter: var(--glass-blur);
+  border-right: var(--glass-border) !important;
+  transition: background-color 0.35s ease;
+}
+
+/* 正文区域：独立悬浮毛玻璃面板 */
+.VPDoc {
+  background-color: var(--glass-bg-card) !important;
+  backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow);
+  margin: 24px auto;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+/* ==========================================================================
+   5. 首页特性卡片 (VPFeature)：微光边框 + 悬浮抬升
+   ========================================================================== */
 .VPFeature {
-  background: rgba(30, 41, 59, 0.5) !important;
-  backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2) !important;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  background: var(--glass-bg-card) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  border: var(--glass-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--glass-shadow) !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.35s ease,
+              box-shadow 0.35s ease,
+              background 0.35s ease !important;
 }
 
 .VPFeature:hover {
-  transform: translateY(-6px) scale(1.02);
-  border-color: var(--vp-c-brand-1) !important;
-  box-shadow: 0 10px 25px rgba(244, 63, 94, 0.25) !important;
+  transform: translateY(-6px);
+  border-color: var(--sanctuary-gold) !important;
+  box-shadow: 0 16px 40px rgba(55, 212, 92, 0.18) !important;
 }
 
-/* 5. 侧边栏与正文内容容器半透明 */
-.VPSidebar, .VPDoc {
-  background-color: rgba(15, 23, 42, 0.7) !important;
-  backdrop-filter: blur(10px);
-}
-
-/* === 动漫/主题聚合页专用网格布局 === */
+/* ==========================================================================
+   6. 动漫/主题聚合页专用三栏网格布局
+   ========================================================================== */
 .anime-hub-grid {
   display: grid;
-  grid-template-columns: 1fr 2fr 1fr; /* 水平比例 1 : 2 : 1 */
+  grid-template-columns: 1fr 2fr 1fr;
   gap: 20px;
   max-width: 1360px;
   margin: 24px auto;
@@ -60,7 +175,6 @@ body {
   align-items: stretch;
 }
 
-/* 右侧列：垂直等分三块 */
 .anime-right-stack {
   display: flex;
   flex-direction: column;
@@ -68,47 +182,91 @@ body {
 }
 
 .anime-right-stack > .hub-card {
-  flex: 1; /* 平分右侧列的垂直高度 */
+  flex: 1;
 }
 
-/* 统一的半透明毛玻璃卡片外观 */
 .hub-card {
-  background: rgba(30, 41, 59, 0.65);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  border-radius: 12px;
+  background: var(--glass-bg-card);
+  backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-radius: 14px;
   padding: 20px;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  box-shadow: var(--glass-shadow);
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.35s ease;
 }
 
 .hub-card:hover {
-  border-color: #38bdf8;
-  transform: translateY(-2px);
+  border-color: var(--sanctuary-gold);
+  transform: translateY(-3px);
 }
 
-/* 响应式兜底：屏幕变窄时自动变成单列 */
 @media (max-width: 960px) {
   .anime-hub-grid {
     grid-template-columns: 1fr;
   }
 }
 
-/* === 桌面端侧边栏一键收起控制规则 === */
+/* ==========================================================================
+   7. 桌面端侧边栏一键收起控制规则
+   ========================================================================== */
 @media (min-width: 960px) {
-  /* 添加平滑过渡动画 */
   .VPSidebar,
   .VPContent.has-sidebar {
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                padding-left 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+                padding-left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.35s ease !important;
   }
 
-  /* 当触发收起状态时：侧边栏向左移出视野 */
   html.sidebar-collapsed .VPSidebar {
     transform: translateX(-100%);
   }
 
-  /* 当触发收起状态时：主内容区取消左侧占位，居中铺开 */
   html.sidebar-collapsed .VPContent.has-sidebar {
     padding-left: 0 !important;
   }
+}
+
+/* ==========================================================================
+   8. 图像空间层次控制：立绘环境融合 vs 独立画框装裱
+   ========================================================================== */
+/* 首页右侧透明底立绘：沿真实轮廓投射环境光晕 + 底部水雾渐隐融入背景 */
+/* 首页右侧透明底立绘：沿真实轮廓投射环境光晕 + 底部水雾渐隐融入背景 */
+.VPHero .image-src {
+  filter: drop-shadow(0 12px 24px rgba(2, 132, 199, 0.22));
+  -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+  /* 同时给位移缩放(transform)和光晕(filter)加上 0.35 秒平滑过渡 */
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.35s ease;
+}
+
+/* 鼠标悬停：保留原本的居中锚点，同时原地等比例放大到 1.05 倍 */
+.VPHero .image-src:hover {
+  transform: translate(-50%, -50%) scale(1.05);
+  filter: drop-shadow(0 18px 28px rgba(14, 165, 233, 0.38));
+}
+
+
+.framed-photo {
+  padding: 8px;
+  background: var(--glass-bg-card);
+  backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-radius: 14px;
+  box-shadow: var(--glass-shadow);
+  transition: transform 0.3s ease, border-color 0.3s ease, background 0.35s ease;
+}
+
+.framed-photo:hover {
+  transform: translateY(-4px);
+  border-color: var(--vp-c-brand-1);
+}
+
+/* ==========================================================================
+   9. 各频道专属背景壁纸（配合 .md 顶部的 pageClass 使用）
+   ========================================================================== */
+
+/* 动漫观测站频道 (/anime/) */
+body:has(.anime-hub-theme) {
+  background-image: var(--wallpaper-overlay), url('/anime.webp') !important;
 }
